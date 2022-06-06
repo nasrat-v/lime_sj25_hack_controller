@@ -33,7 +33,7 @@ void sendDataToSJ25(const uint8_t *data, const char *msg) {
   Serial.println(msg);
 }
 
-void readDataSendCmd(int data) {
+void analyseDataSendCmd(int data) {
   Serial.println("hey");
   switch (data) {
       case __ENGINE_START_CMD__:
@@ -110,6 +110,6 @@ void loop() {
     else if (bleState == __BLE_DISCONNECT_STATE__)
       isBLEConnected = false;
     if (isBLEConnected)
-      readDataSendCmd(data);
+      analyseDataSendCmd(data);
   }
 }
