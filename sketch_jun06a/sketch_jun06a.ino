@@ -68,10 +68,12 @@ int checkBLEConnectionState(bool isBLEConnected, int data) {
 
   if (indexConnect == 8) {
     Serial.println("BLE Connected");
+    digitalWrite(LED_BUILTIN, HIGH);
     indexConnect = 0;
     return (1);
   } else if (indexDisconnect == 8) {
     Serial.println("BLE Disconnected");
+    digitalWrite(LED_BUILTIN, LOW);
     indexDisconnect = 0;
     return (-1);
   }
@@ -94,6 +96,7 @@ void setup() {
   SerialBLE.begin(9600);
   //SerialSJ25.begin(9600);
   Serial.begin(9600);
+  pinMode(LED_BUILTIN, OUTPUT);
   Serial.println("Setup");
 }
 
