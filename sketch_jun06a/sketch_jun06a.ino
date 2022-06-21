@@ -1,7 +1,7 @@
 #include <SoftwareSerial.h>
 
 SoftwareSerial SerialBLE(11, 10); // RX, TX
-//SoftwareSerial SerialSJ25(03, 02); // RX, TX
+SoftwareSerial SerialSJ25(4, 3); // RX, TX
 
 // SJ25
 #define __ENGINE_START_CMD__ 0x01 // 1
@@ -24,10 +24,15 @@ const uint8_t light_blinking_payload[9] = {0x46, 0x43, 0x16, 0x13, 0x00, 0x01, 0
 const uint8_t firmware_version_payload[9] = {0x46, 0x43, 0x16, 0x14, 0x00, 0x00, 0x00, 0xC0, 0xB0};
 
 void sendDataToSJ25(const uint8_t *data, const char *msg) {
+  int nb = -1;
   int i = -1;
-  //while (++i < 9)
-    //SerialSJ25.write((byte)data[i]);
-    //Serial.println((byte)data[i]);
+  
+  while (++nb < 2) {
+    while (++i < 9) {
+      SerialSJ25.write((byte)data[i]);
+    }
+    delay(1000);
+  }
   Serial.println(msg);
 }
 
@@ -72,9 +77,12 @@ void checkPasswd(String data, bool *isAuthenticated) {
 }
 
 void setup() {
+  /*Serial.begin(9600);
+  while (!Serial) {
+    ; // wait for serial port to connect. Needed for native USB port only
+  }*/
   SerialBLE.begin(9600);
-  //SerialSJ25.begin(9600);
-  Serial.begin(9600);
+  SerialSJ25.begin(9600);
   pinMode(LED_BUILTIN, OUTPUT);
 }
 
@@ -82,7 +90,10 @@ void loop() {
   static bool isConnected = false;
   static bool isAuthenticated = false;
   String data;
-  
+
+  // Because we have two ports we have to tell when port should listen
+  // https://docs.arduino.cc/tutorials/communication/TwoPortReceive
+  SerialBLE.listen();
   if (SerialBLE.available()) {
     data = SerialBLE.readString();
     checkConnectionState(data, &isConnected, &isAuthenticated);
